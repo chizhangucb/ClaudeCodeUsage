@@ -31,3 +31,4 @@ docs/
 .agents/
 .codex/
 .worktrees/
+*.vsix

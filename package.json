@@ -1,9 +1,9 @@
 {
   "name": "claude-code-usage",
-  "displayName": "Claude Code Usage",
+  "displayName": "Claude Code Usage (Chi build)",
   "description": "Monitor Claude Code usage and costs in VSCode status bar",
   "version": "2.1.1",
-  "publisher": "GrowthJack",
+  "publisher": "chizhangucb",
   "author": "GrowthJack",
   "license": "MIT",
   "repository": {
