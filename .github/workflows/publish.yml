@@ -44,6 +44,10 @@ permissions:
 
 jobs:
   publish:
+    # Fork guard: this publishes to the Marketplace/Open VSX with PATs only the
+    # upstream repo holds. On the fork it would fail, so skip it there — the fork
+    # ships via fork-release.yml + the in-extension self-updater instead.
+    if: github.repository_owner == 'ClaudeCodeUsage'
     runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}

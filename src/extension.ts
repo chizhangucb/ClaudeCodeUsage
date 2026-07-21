@@ -22,6 +22,7 @@ import { buildAdviceSummary } from './adviceSummary';
 import { getDemoBody } from './adviceDemoSample';
 import { ClaudeApiUsageResponse, ContentAnalysis, ExtensionConfig } from './types';
 import { SettingsStore } from './settings';
+import { ReleaseWatcher } from './releaseWatcher';
 import {
   diffUsageManifests,
   scanUsageManifest,
@@ -105,6 +106,9 @@ export class ClaudeCodeUsageExtension {
   // flaky network and the very first /usage fetch fails, try once more shortly
   // after so the indicator appears without waiting for the next regular tick.
   private quotaColdRetryDone: boolean = false;
+  // Fork extras: upstream release alerts + private self-updater. Self-contained
+  // in releaseWatcher.ts; see that file's header.
+  private releaseWatcher!: ReleaseWatcher;
 
   constructor(private context: vscode.ExtensionContext) {
     console.log('Claude Code Usage Extension: Constructor called');
@@ -138,6 +142,11 @@ export class ClaudeCodeUsageExtension {
     this.startCredentialsWatching();
     this.startWindowFocusRefresh();
     this.maybeAnnounceWhatsNew();
+    // Fork extras: watch upstream for releases (notify-only) and self-update
+    // from the user's own fork. Isolated in releaseWatcher.ts.
+    this.releaseWatcher = new ReleaseWatcher(context, this.settings, this.outputChannel);
+    context.subscriptions.push(this.releaseWatcher);
+    this.releaseWatcher.start();
     console.log('Claude Code Usage Extension: Initialization complete');
   }
 
@@ -219,6 +228,12 @@ export class ClaudeCodeUsageExtension {
       }),
       vscode.commands.registerCommand('claudeCodeUsage.previewWhatsNew', () => {
         this.previewWhatsNew();
+      }),
+      vscode.commands.registerCommand('claudeCodeUsage.checkUpstreamRelease', () => {
+        void this.releaseWatcher.checkUpstream(true);
+      }),
+      vscode.commands.registerCommand('claudeCodeUsage.checkForkUpdate', () => {
+        void this.releaseWatcher.checkFork(true);
       })
     ];
 

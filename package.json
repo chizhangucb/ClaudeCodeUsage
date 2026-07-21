@@ -2,7 +2,7 @@
   "name": "claude-code-usage",
   "displayName": "Claude Code Usage (Chi build)",
   "description": "Monitor Claude Code usage and costs in VSCode status bar",
-  "version": "2.1.1",
+  "version": "2.2.2",
   "publisher": "chizhangucb",
   "author": "GrowthJack",
   "license": "MIT",
@@ -66,6 +66,26 @@
           "type": "string",
           "default": "",
           "description": "API key for the 'Get AI Advice' feature (used when advice.backend = api). Leave empty to use the subscription backend. Other advice options live in the dashboard's ⚙ Settings tab."
+        },
+        "claudeCodeUsage.upstreamWatch.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify in-editor when the upstream repo publishes a new release (notify-only; you decide whether to incorporate it)."
+        },
+        "claudeCodeUsage.selfUpdate.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically check your own fork for a newer release and install its attached .vsix. Trusts your GitHub account as the update source."
+        },
+        "claudeCodeUsage.selfUpdate.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "notify",
+            "silent"
+          ],
+          "default": "auto",
+          "description": "How a newer fork release is applied. auto = install then prompt to reload · notify = one-click install · silent = install and reload automatically."
         }
       }
     },
@@ -118,6 +138,16 @@
       {
         "command": "claudeCodeUsage.previewWhatsNew",
         "title": "Preview What's New",
+        "category": "Claude Code Usage"
+      },
+      {
+        "command": "claudeCodeUsage.checkUpstreamRelease",
+        "title": "Check Upstream Release",
+        "category": "Claude Code Usage"
+      },
+      {
+        "command": "claudeCodeUsage.checkForkUpdate",
+        "title": "Check for Fork Update",
         "category": "Claude Code Usage"
       }
     ]

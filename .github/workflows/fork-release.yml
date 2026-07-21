@@ -1,0 +1,72 @@
+# Personal-fork release pipeline (Chi's build).
+#
+# Upstream's publish.yml publishes to the VS Code Marketplace + Open VSX on a
+# "release: published" event, which needs PATs this fork doesn't have (and would
+# fail before attaching the .vsix). This fork instead ships privately: the
+# installed extension self-updates by downloading the .vsix attached to a GitHub
+# Release (see src/releaseWatcher.ts).
+#
+# Flow: push a numeric tag  ->  this builds the .vsix  ->  creates/updates the
+# GitHub Release for that tag with the .vsix attached, using only GITHUB_TOKEN.
+#
+#   git tag v2.2.2 && git push origin chi-tweaks --tags
+#
+# Only runs on the fork, never if these workflows ever land back upstream.
+
+name: Fork Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # create the Release and upload the .vsix asset
+
+jobs:
+  fork-release:
+    if: github.repository_owner == 'chizhangucb'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The tag is the single source of truth for the version. Stamp it into
+      # package.json so vsce packages the right number. Build-time only.
+      - name: Set version from tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid tag (need numeric vMAJOR.MINOR.PATCH): $TAG" >&2
+            exit 1
+          fi
+          VER="${TAG#v}"
+          npm version "$VER" --no-git-tag-version --allow-same-version
+          echo "package.json version set to $VER (from tag $TAG)"
+
+      - name: Compile
+        run: npm run compile
+
+      - name: Package .vsix
+        run: npx -y @vscode/vsce package --out claude-code-usage.vsix
+
+      - name: Create Release and attach .vsix
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: claude-code-usage.vsix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -524,6 +524,62 @@ export const SETTINGS: SettingDef[] = [
     label: 'Enable Usage Optimizer',
     help: 'Show the opt-in Optimizer card on the Content tab.',
   },
+
+  // --- Fork extras: upstream alerts & private self-updater (personal build) ---
+  {
+    key: 'upstreamWatch.enabled',
+    type: 'boolean',
+    default: true,
+    storage: 'config',
+    group: 'general',
+    label: 'Upstream release alerts',
+    help: 'Notify when the upstream repo publishes a new release.',
+  },
+  {
+    key: 'upstream.repo',
+    type: 'string',
+    default: 'ClaudeCodeUsage/ClaudeCodeUsage',
+    storage: 'state',
+    group: 'general',
+    label: 'Upstream repo (owner/name)',
+  },
+  {
+    key: 'selfUpdate.enabled',
+    type: 'boolean',
+    default: true,
+    storage: 'config',
+    group: 'general',
+    label: 'Self-update from my fork',
+    help: 'Check my fork for a newer release and install its .vsix.',
+  },
+  {
+    key: 'selfUpdate.mode',
+    type: 'enum',
+    default: 'auto',
+    storage: 'config',
+    group: 'general',
+    label: 'Self-update mode',
+    help: 'auto = install then prompt reload · notify = one-click install · silent = install and reload.',
+    enumValues: ['auto', 'notify', 'silent'],
+  },
+  {
+    key: 'selfUpdate.repo',
+    type: 'string',
+    default: 'chizhangucb/ClaudeCodeUsage',
+    storage: 'state',
+    group: 'general',
+    label: 'My fork repo (owner/name)',
+  },
+  {
+    key: 'releaseCheckIntervalHours',
+    type: 'number',
+    default: 6,
+    storage: 'state',
+    group: 'general',
+    label: 'Release check interval (h)',
+    min: 1,
+    max: 168,
+  },
 ];
 
 const BY_KEY: Map<string, SettingDef> = new Map(SETTINGS.map((d) => [d.key, d]));
